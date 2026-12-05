@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <!-- Windows 11 only: IMFVirtualCamera needs build 22000+. -->
+    <TargetPlatformVersion>10.0.22621.0</TargetPlatformVersion>
+    <SupportedOSPlatformVersion>10.0.22000.0</SupportedOSPlatformVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>CamLink</AssemblyName>
+    <RootNamespace>CamLink.Windows</RootNamespace>
+    <!-- No ApplicationIcon yet: add Assets\camlink.ico and restore the
+         <ApplicationIcon> line before shipping. -->
+    <Version>1.0.0</Version>
+    <Authors>CamLink</Authors>
+    <Description>Use your Android phone camera as a Windows 11 webcam. No OBS, no kernel driver.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Native virtual-camera DLL, built by CamLink.VirtualCamera (C++/WinRT).
+         The vcxproj outputs to $(SolutionDir)$(Configuration)\ (= windows\Release\),
+         so the path below is relative to this project folder. Copied next to
+         CamLink.exe; the installer places it in Program Files and registers
+         it with regsvr32 (admin, once). -->
+    <None Include="..\$(Configuration)\CamLinkVirtualCamera.dll" Link="CamLinkVirtualCamera.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>
