@@ -1,0 +1,49 @@
+name: Build CamLink Windows
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'windows/**'
+  workflow_dispatch:
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v2
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build solution
+        working-directory: windows
+        run: msbuild CamLink.sln /p:Configuration=Release /p:Platform=x64
+      - name: Publish app self-contained
+        working-directory: windows
+        run: dotnet publish CamLink.Windows\CamLink.Windows.csproj -c Release -r win-x64 --self-contained true -o publish
+      - name: Copy virtual camera DLL next to exe
+        working-directory: windows
+        shell: pwsh
+        run: |
+          if (Test-Path CamLink.VirtualCamera\Release\CamLinkVirtualCamera.dll) { Copy-Item CamLink.VirtualCamera\Release\CamLinkVirtualCamera.dll publish\ }
+          Get-ChildItem publish\ | Select-Object Name, Length
+      - name: Upload app files
+        uses: actions/upload-artifact@v4
+        with:
+          name: CamLink-Windows-App
+          path: windows/publish
+          if-no-files-found: error
+      - name: Build installer with Inno Setup
+        working-directory: windows
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          choco install innosetup -y --no-progress
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\camlink.iss
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: CamLink-Setup
+          path: windows/installer/output/CamLink-Setup-1.0.0.exe
+          if-no-files-found: warn
