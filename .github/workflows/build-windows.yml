@@ -1,10 +1,12 @@
 name: Build CamLink Windows
+
 on:
   push:
     branches: [main]
     paths:
       - 'windows/**'
   workflow_dispatch:
+
 jobs:
   build-windows:
     runs-on: windows-latest
@@ -16,6 +18,9 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
+      - name: Restore NuGet packages
+        working-directory: windows
+        run: dotnet restore CamLink.Windows\CamLink.Windows.csproj
       - name: Build solution
         working-directory: windows
         run: msbuild CamLink.sln /p:Configuration=Release /p:Platform=x64
