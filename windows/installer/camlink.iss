@@ -6,7 +6,7 @@
 ; admin. After install, CamLink runs as a normal user.
 ;
 ; Install order (each step must succeed before the next):
-;   1. Copy CamLink.exe + CamLinkVirtualCamera.dll to {pf}\CamLink
+;   1. Copy CamLink.exe + CamLink.VirtualCamera.dll to {pf}\CamLink
 ;      (Program Files - NOT a user folder: Frame Server cannot read
 ;      C:\Users\... paths, see README "Why Program Files").
 ;   2. regsvr32 /s the DLL (writes the HKLM CLSID keys, see dllmain.cpp).
@@ -47,7 +47,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 [Files]
 Source: "..\CamLink.Windows\bin\Release\net8.0-windows\CamLink.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\CamLink.Windows\bin\Release\net8.0-windows\*.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\CamLink.VirtualCamera\Release\CamLinkVirtualCamera.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\CamLink.VirtualCamera\Release\CamLink.VirtualCamera.dll"; DestDir: "{app}"; Flags: ignoreversion
 ; .NET 8 self-contained publish is recommended (see README); if the app is
 ; published framework-dependent instead, the installer must also check for
 ; the .NET 8 Desktop Runtime and offer to download it. That check is not
@@ -62,7 +62,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Run]
 ; 1. Register the COM media source (admin, silent).
-Filename: "{sys}\regsvr32.exe"; Parameters: "/s ""{app}\CamLinkVirtualCamera.dll"""; StatusMsg: "Registering the virtual camera media source..."; Flags: runhidden
+Filename: "{sys}\regsvr32.exe"; Parameters: "/s ""{app}\CamLink.VirtualCamera.dll"""; StatusMsg: "Registering the virtual camera media source..."; Flags: runhidden
 ; 2. Create + start the virtual camera (admin, silent). CamLink.exe exits
 ;    immediately after this when given /register-camera (see App.xaml.cs).
 Filename: "{app}\{#MyAppExeName}"; Parameters: "/register-camera"; StatusMsg: "Creating the CamLink Camera..."; Flags: runhidden
@@ -72,7 +72,7 @@ Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChang
 [UninstallRun]
 ; Reverse order: remove the camera first, then unregister the DLL.
 Filename: "{app}\{#MyAppExeName}"; Parameters: "/unregister-camera"; Flags: runhidden
-Filename: "{sys}\regsvr32.exe"; Parameters: "/u /s ""{app}\CamLinkVirtualCamera.dll"""; Flags: runhidden
+Filename: "{sys}\regsvr32.exe"; Parameters: "/u /s ""{app}\CamLink.VirtualCamera.dll"""; Flags: runhidden
 
 [Code]
 function InitializeSetup(): Boolean;
