@@ -1,0 +1,57 @@
+<Window x:Class="CamLink.Windows.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="CamLink - Android Camera as Windows Webcam" Height="640" Width="980"
+        MinHeight="520" MinWidth="760">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Connection bar -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+            <TextBlock Text="Phone:" Margin="0,0,6,0"/>
+            <ComboBox x:Name="DeviceCombo" Width="300" DisplayMemberPath="DisplayName"
+                      SelectionChanged="DeviceCombo_SelectionChanged"/>
+            <Button x:Name="RefreshButton" Content="Refresh" Click="RefreshButton_Click"/>
+            <TextBox x:Name="ManualIpBox" Width="150" ToolTip="Manual IP, e.g. 192.168.1.5 or camlink://IP:19377?token=XXXX"
+                     Text="192.168.1.5"/>
+            <TextBox x:Name="TokenBox" Width="130" ToolTip="Pairing token from the phone app (QR code)"/>
+            <Button x:Name="ConnectButton" Content="Connect" Click="ConnectButton_Click" FontWeight="Bold"/>
+            <Button x:Name="DisconnectButton" Content="Disconnect" Click="DisconnectButton_Click" IsEnabled="False"/>
+        </StackPanel>
+
+        <!-- Preview -->
+        <Border Grid.Row="1" BorderBrush="#888" BorderThickness="1" Background="Black">
+            <Image x:Name="PreviewImage" Stretch="Uniform"/>
+        </Border>
+
+        <!-- Controls -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,0">
+            <TextBlock Text="Quality:" Margin="0,0,6,0"/>
+            <ComboBox x:Name="QualityCombo" SelectionChanged="QualityCombo_SelectionChanged"/>
+            <Button x:Name="SwitchCameraButton" Content="Switch camera" Click="SwitchCameraButton_Click"/>
+            <Button x:Name="FlashButton" Content="Flash: off" Click="FlashButton_Click"/>
+            <TextBlock Text="Zoom:" Margin="8,0,6,0"/>
+            <Slider x:Name="ZoomSlider" Width="120" Minimum="1" Maximum="4" Value="1"
+                    ValueChanged="ZoomSlider_ValueChanged" VerticalAlignment="Center"/>
+            <CheckBox x:Name="MirrorCheck" Content="Mirror preview" Margin="12,0,0,0"
+                      VerticalAlignment="Center" Checked="MirrorCheck_Changed" Unchecked="MirrorCheck_Changed"/>
+            <CheckBox x:Name="FlipCheck" Content="Flip vertical" Margin="12,0,0,0"
+                      VerticalAlignment="Center" Checked="MirrorCheck_Changed" Unchecked="MirrorCheck_Changed"/>
+            <CheckBox x:Name="AudioMuteCheck" Content="Mute mic" Margin="12,0,0,0"
+                      VerticalAlignment="Center" ToolTip="Sends mute to the phone. Audio transport lands in Phase 2; until then the phone may ignore it."
+                      Checked="AudioMuteCheck_Changed" Unchecked="AudioMuteCheck_Changed"/>
+        </StackPanel>
+
+        <!-- Status -->
+        <StackPanel Grid.Row="3" Margin="0,10,0,0">
+            <TextBlock x:Name="StatusText" Text="Not connected. Select a phone, paste the pairing token, Connect." TextWrapping="Wrap"/>
+            <TextBlock x:Name="CameraStatusText" Text="Virtual camera: not checked." TextWrapping="Wrap" Foreground="#555"/>
+            <TextBlock x:Name="StatsText" Text="" TextWrapping="Wrap" Foreground="#555"/>
+        </StackPanel>
+    </Grid>
+</Window>
