@@ -52,7 +52,7 @@ namespace CamLink
         // Tearing guard: Sequence is odd while the writer is mid-frame.
         uint32_t seqBefore = header->Sequence;
         if (seqBefore & 1) return false;
-        const uint8_t* payload = static_cast<const uint8_t*>(m_view) + kHeaderBytes;
+        const uint8_t* payload = static_cast<const uint8_t*>(const_cast<void*>(m_view)) + kHeaderBytes;
         std::vector<uint8_t> copy(payload, payload + bytes);
         // Re-read the header AFTER the copy: if anything changed, the frame
         // was overwritten while we copied it - drop it, take the next one.
