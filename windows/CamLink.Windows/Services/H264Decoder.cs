@@ -186,8 +186,8 @@ public sealed class H264Decoder : IDisposable
         Marshal.ThrowExceptionForHR(MFCreateMediaType(out var type));
         type.SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video);
         type.SetGUID(MF_MT_SUBTYPE, subtype);
-        type.SetUINT64(MF_MT_FRAME_SIZE, ((ulong)(uint)width << 32) | (uint)height);
-        type.SetUINT64(MF_MT_FRAME_RATE, ((ulong)(uint)fps << 32) | 1u);
+        type.SetUINT64(MF_MT_FRAME_SIZE, unchecked((long)(((ulong)(uint)width << 32) | (uint)height)));
+        type.SetUINT64(MF_MT_FRAME_RATE, unchecked((long)(((ulong)(uint)fps << 32) | 1u)));
         type.SetUINT32(MF_MT_INTERLACE_MODE, 2); // MFVideoInterlace_Progressive
         return type;
     }
