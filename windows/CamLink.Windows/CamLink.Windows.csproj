@@ -26,7 +26,7 @@
     <!-- Build order: the native DLL must exist before this project's
          <None> copy below runs. Without this reference msbuild builds
          CamLink.Windows first (solution order) and the copy fails with
-         MSB3030 because windows\Release\CamLinkVirtualCamera.dll does
+         MSB3030 because windows\Release\CamLink.VirtualCamera.dll does
          not exist yet. ReferenceOutputAssembly=false: we only need the
          build order + the copy, not a .NET assembly reference. -->
     <ProjectReference Include="..\CamLink.VirtualCamera\CamLink.VirtualCamera.vcxproj">
@@ -40,7 +40,7 @@
          so the path below is relative to this project folder. Copied next to
          CamLink.exe; the installer places it in Program Files and registers
          it with regsvr32 (admin, once). -->
-    <None Include="..\$(Configuration)\CamLinkVirtualCamera.dll" Link="CamLinkVirtualCamera.dll">
+    <None Include="..\$(Configuration)\CamLink.VirtualCamera.dll" Link="CamLink.VirtualCamera.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
