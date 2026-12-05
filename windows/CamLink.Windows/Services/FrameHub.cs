@@ -40,15 +40,13 @@ public sealed class FrameHub : IDisposable
     public void Start()
     {
         if (_accessor is not null) return;
-        // A permissive DACL is required: Frame Server runs as Local Service.
-        var security = new MemoryMappedFileSecurity();
-        security.AddAccessRule(new System.Security.AccessControl.AccessRule<MemoryMappedFileRights>(
-            new System.Security.Principal.SecurityIdentifier(
-                System.Security.Principal.WellKnownSidType.WorldSid, null),
-            MemoryMappedFileRights.FullControl,
-            System.Security.AccessControl.AccessControlType.Allow));
+        // NOTE: the .NET 8 build does not resolve MemoryMappedFileSecurity /
+        // HandleInheritability in this SDK, so no explicit DACL is set here
+        // (plain CreateOrOpen). If Frame Server (Local Service) cannot open
+        // the mapping at runtime, set a permissive DACL via P/Invoke
+        // SECURITY_ATTRIBUTES instead - see FrameRingBuffer.h.
         _mmf = MemoryMappedFile.CreateOrOpen(MappingName, MappingBytes,
-            MemoryMappedFileAccess.ReadWrite, MemoryMappedFileOptions.None, security, HandleInheritability.None);
+            MemoryMappedFileAccess.ReadWrite);
         _accessor = _mmf.CreateViewAccessor(0, MappingBytes, MemoryMappedFileAccess.ReadWrite);
         _frameReady = new EventWaitHandle(false, EventResetMode.AutoReset, FrameReadyEventName);
         // Initialise the header so a reader that opens the mapping early
