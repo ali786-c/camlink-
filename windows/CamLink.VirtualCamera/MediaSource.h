@@ -55,25 +55,27 @@ namespace CamLink
 
     class CamLinkMediaSource;
 
-    // Minimal IUnknown base: thread-safe refcount, no aggregation.
-    // Virtual inheritance: every MF interface already derives from
-    // IUnknown, so without `virtual` each class would have several
-    // IUnknown subobjects (ambiguous AddRef/Release, abstract class).
-    // With one shared virtual IUnknown, ComObject's AddRef/Release
-    // serve every interface the class implements.
-    class ComObject : public virtual IUnknown
+    // Minimal refcount base: thread-safe refcount, no aggregation.
+    // NOTE: this deliberately does NOT inherit IUnknown. Every MF
+    // interface already derives from IUnknown, so a ComObject that
+    // also inherited it would give each class two IUnknown subobjects
+    // (ambiguous AddRef/Release, abstract class - C2259/C2385).
+    // Instead each concrete class declares its own AddRef/Release/
+    // QueryInterface overrides (a most-derived-class override fills
+    // every IUnknown vtable slot), and those call AddRefImpl/
+    // ReleaseImpl here.
+    class ComObject
     {
     public:
         ComObject() = default;
         virtual ~ComObject() = default;
-        ULONG STDMETHODCALLTYPE AddRef() override { return ++m_ref; }
-        ULONG STDMETHODCALLTYPE Release() override
+        ULONG AddRefImpl() { return ++m_ref; }
+        ULONG ReleaseImpl()
         {
             ULONG ref = --m_ref;
             if (ref == 0) delete this;
             return ref;
         }
-        HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, void** ppv) override = 0;
     protected:
         std::atomic<ULONG> m_ref{ 1 };
     };
@@ -82,7 +84,10 @@ namespace CamLink
     {
     public:
         CamLinkMediaSourceActivate();
-        // IUnknown
+        ~CamLinkMediaSourceActivate() override;
+        // IUnknown (most-derived override: fills every IUnknown slot)
+        ULONG STDMETHODCALLTYPE AddRef() override;
+        ULONG STDMETHODCALLTYPE Release() override;
         HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, void** ppv) override;
         // IMFAttributes (delegated to m_attributes; the pipeline stores the
         // MF_VIRTUALCAMERA_* attributes here, so they must persist).
@@ -133,6 +138,9 @@ namespace CamLink
     public:
         CamLinkMediaSource();
         ~CamLinkMediaSource() override;
+        // IUnknown (most-derived override: fills every IUnknown slot)
+        ULONG STDMETHODCALLTYPE AddRef() override;
+        ULONG STDMETHODCALLTYPE Release() override;
         HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, void** ppv) override;
         // IMFMediaEventGenerator
         HRESULT STDMETHODCALLTYPE BeginGetEvent(IMFAsyncCallback* cb, IUnknown* state) override;
@@ -170,6 +178,9 @@ namespace CamLink
     public:
         explicit CamLinkMediaStream(CamLinkMediaSource* source);
         ~CamLinkMediaStream() override;
+        // IUnknown (most-derived override: fills every IUnknown slot)
+        ULONG STDMETHODCALLTYPE AddRef() override;
+        ULONG STDMETHODCALLTYPE Release() override;
         HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, void** ppv) override;
         // IMFMediaEventGenerator
         HRESULT STDMETHODCALLTYPE BeginGetEvent(IMFAsyncCallback* cb, IUnknown* state) override;
@@ -204,6 +215,9 @@ namespace CamLink
     {
     public:
         explicit CamLinkClassFactory(REFCLSID clsid) : m_clsid(clsid) {}
+        // IUnknown (most-derived override: fills every IUnknown slot)
+        ULONG STDMETHODCALLTYPE AddRef() override;
+        ULONG STDMETHODCALLTYPE Release() override;
         HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, void** ppv) override;
         HRESULT STDMETHODCALLTYPE CreateInstance(IUnknown* outer, REFIID riid, void** ppv) override;
         HRESULT STDMETHODCALLTYPE LockServer(BOOL lock) override;
