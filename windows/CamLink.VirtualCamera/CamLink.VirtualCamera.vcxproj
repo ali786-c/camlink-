@@ -30,7 +30,10 @@
     <Keyword>Win32Proj</Keyword>
     <ProjectGuid>{B1A2C3D4-1002-4000-8000-000000000002}</ProjectGuid>
     <RootNamespace>CamLinkVirtualCamera</RootNamespace>
-    <WindowsTargetPlatformVersion>10.0.22621.0</WindowsTargetPlatformVersion>
+    <!-- Use the latest installed Windows SDK (10.0): pinning 10.0.22621.0
+         fails with MSB8036 on machines/runners where only a newer SDK is
+         installed (GitHub windows-latest). The code only needs 22000+ APIs. -->
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
