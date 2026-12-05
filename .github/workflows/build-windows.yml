@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'windows/**'
+      - '.github/workflows/build-windows.yml'
   workflow_dispatch:
 
 jobs:
@@ -26,7 +27,7 @@ jobs:
         run: msbuild CamLink.sln /p:Configuration=Release /p:Platform=x64
       - name: Publish app self-contained
         working-directory: windows
-        run: dotnet publish CamLink.Windows\CamLink.Windows.csproj -c Release -r win-x64 --self-contained true -o publish
+        run: dotnet publish CamLink.Windows\CamLink.Windows.csproj -c Release -r win-x64 --self-contained true -o publish /p:BuildProjectReferences=false
       - name: Copy virtual camera DLL next to exe
         working-directory: windows
         shell: pwsh
