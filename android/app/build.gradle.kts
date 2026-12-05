@@ -64,4 +64,10 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 
     testImplementation("junit:junit:4.13.2")
+    // Real org.json for unit tests: Android's org.json in android.jar is a
+    // stub that throws "Stub!" on the JVM, so ControlCommand.parse() (which
+    // uses JSONObject) returned null for every command and 7/11 tests failed
+    // in Actions run #2, even though the APK itself built fine. This test-only
+    // dependency shadows the stub; it is NOT packaged into the APK.
+    testImplementation("org.json:json:20240303")
 }
