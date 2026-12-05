@@ -3,7 +3,7 @@
 // Shared-memory frame transport between the two halves of CamLink Windows.
 //
 // WHY SHARED MEMORY (read this before changing it):
-//   The virtual-camera media source (CamLinkVirtualCamera.dll) is a COM DLL
+//   The virtual-camera media source (CamLink.VirtualCamera.dll) is a COM DLL
 //   loaded by the Windows Frame Server service (FrameServer /
 //   FrameServerMonitor, running as Local Service / Local System) inside
 //   *other* processes - Zoom, Chrome, the Camera app. It is NOT loaded
@@ -13,7 +13,7 @@
 //   The only reliable bridge is a named file mapping both sides can open:
 //     name:  Global\CamLinkFrameBuffer
 //     writer: CamLink.exe (FrameHub.cs) - publishes the newest decoded NV12
-//     reader: CamLinkVirtualCamera.dll (SharedMemoryReader.cpp) - the media
+//     reader: CamLink.VirtualCamera.dll (SharedMemoryReader.cpp) - the media
 //             source pulls the newest frame whenever a consumer asks for a
 //             sample, and converts it to the negotiated media type.
 //
