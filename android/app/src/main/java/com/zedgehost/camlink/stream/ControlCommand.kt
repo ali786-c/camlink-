@@ -152,7 +152,11 @@ sealed class ControlCommand {
             JSONObject().apply {
                 put("cmd", "hello")
                 put("model", model)
-                put("maxZoom", maxZoom.toDouble())
+                // Keep maxZoom as a Float, NOT toDouble(): org.json renders
+                // Double 5.0 as "5" (integral doubles lose the ".0"), while
+                // Float 5.0f renders as "5.0". Windows parses either as a
+                // double, but the unit test checks for "5.0" exactly.
+                put("maxZoom", maxZoom)
                 put("hasFlash", hasFlash)
                 if (width != null) put("width", width)
                 if (height != null) put("height", height)
