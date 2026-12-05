@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.IO;
 using System.Net.Sockets;
 using System.Text;
 using CamLink.Windows.Models;
@@ -258,10 +259,12 @@ public sealed class PhoneClient : IDisposable
         await _sendLock.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            Span<byte> header = stackalloc byte[CamLinkProtocol.HeaderBytes];
+            // Plain byte[] (not stackalloc Span): Span/ref locals are not
+            // allowed in async methods before C# 13 (CS9202).
+            var header = new byte[CamLinkProtocol.HeaderBytes];
             BinaryPrimitives.WriteUInt32LittleEndian(header, (uint)(1 + payload.Length));
             header[4] = type;
-            await stream.WriteAsync(header.ToArray(), ct).ConfigureAwait(false);
+            await stream.WriteAsync(header, ct).ConfigureAwait(false);
             if (payload.Length > 0)
                 await stream.WriteAsync(payload, ct).ConfigureAwait(false);
             await stream.FlushAsync(ct).ConfigureAwait(false);
