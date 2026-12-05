@@ -27,7 +27,7 @@ namespace CamLink
 
     void SharedMemoryReader::Close()
     {
-        if (m_view) { UnmapViewOfFile(m_view); m_view = nullptr; }
+        if (m_view) { UnmapViewOfFile(const_cast<void*>(m_view)); m_view = nullptr; }
         if (m_mapping) { CloseHandle(m_mapping); m_mapping = nullptr; }
         if (m_frameReady) { CloseHandle(m_frameReady); m_frameReady = nullptr; }
     }
