@@ -4,7 +4,7 @@ namespace CamLink.Windows.Services;
 
 /// <summary>
 /// C# side of the virtual camera. All real work lives in the native
-/// CamLinkVirtualCamera.dll (CamLink.VirtualCamera project):
+/// CamLink.VirtualCamera.dll (CamLink.VirtualCamera project):
 ///
 ///   CamLink_RegisterCamera()   - MFCreateVirtualCamera(SoftwareCameraSource,
 ///     Lifetime_System, Access_AllUsers, "CamLink Camera", source CLSID
@@ -38,7 +38,7 @@ public sealed class VirtualCameraManager
     public bool IsStarted { get; private set; }
     public string Status { get; private set; } = "Not checked";
 
-    private const string DllName = "CamLinkVirtualCamera.dll";
+    private const string DllName = "CamLink.VirtualCamera.dll";
 
     [DllImport(DllName, ExactSpelling = true, CallingConvention = CallingConvention.StdCall)]
     private static extern int CamLink_RegisterCamera();
@@ -70,7 +70,7 @@ public sealed class VirtualCameraManager
         catch (DllNotFoundException)
         {
             IsAvailable = false;
-            Status = "CamLinkVirtualCamera.dll not found next to CamLink.exe. Build the C++ project first.";
+            Status = "CamLink.VirtualCamera.dll not found next to CamLink.exe. Build the C++ project first.";
         }
         catch (Exception ex)
         {
@@ -128,7 +128,7 @@ public sealed class VirtualCameraManager
         {
             unchecked((int)0x80070005) => "Access denied - administrator rights are required for this step.",
             unchecked((int)0x80070490) => "Element not found - the media source DLL may not be registered (regsvr32).",
-            unchecked((int)0x80070002) => "File not found - CamLinkVirtualCamera.dll is missing from Program Files.",
+            unchecked((int)0x80070002) => "File not found - CamLink.VirtualCamera.dll is missing from Program Files.",
             _ => $"HRESULT 0x{hr:X8}.",
         };
         return $"{prefix} {detail}";
