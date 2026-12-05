@@ -56,7 +56,12 @@ namespace CamLink
     class CamLinkMediaSource;
 
     // Minimal IUnknown base: thread-safe refcount, no aggregation.
-    class ComObject : public IUnknown
+    // Virtual inheritance: every MF interface already derives from
+    // IUnknown, so without `virtual` each class would have several
+    // IUnknown subobjects (ambiguous AddRef/Release, abstract class).
+    // With one shared virtual IUnknown, ComObject's AddRef/Release
+    // serve every interface the class implements.
+    class ComObject : public virtual IUnknown
     {
     public:
         ComObject() = default;
@@ -121,7 +126,9 @@ namespace CamLink
 
     class CamLinkMediaStream;
 
-    class CamLinkMediaSource final : public ComObject, public IMFMediaSource, public IMFMediaEventGenerator
+    // NOTE: IMFMediaSource already derives from IMFMediaEventGenerator,
+    // so it must NOT be listed again (C2250 duplicate base class).
+    class CamLinkMediaSource final : public ComObject, public IMFMediaSource
     {
     public:
         CamLinkMediaSource();
@@ -156,7 +163,9 @@ namespace CamLink
         LONGLONG m_startTime100ns = 0;
     };
 
-    class CamLinkMediaStream final : public ComObject, public IMFMediaStream, public IMFMediaEventGenerator, public IMFMediaTypeHandler
+    // NOTE: IMFMediaStream already derives from IMFMediaEventGenerator,
+    // so it must NOT be listed again (C2250 duplicate base class).
+    class CamLinkMediaStream final : public ComObject, public IMFMediaStream, public IMFMediaTypeHandler
     {
     public:
         explicit CamLinkMediaStream(CamLinkMediaSource* source);
