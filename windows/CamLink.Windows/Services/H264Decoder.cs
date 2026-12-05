@@ -28,7 +28,7 @@ namespace CamLink.Windows.Services;
 /// </summary>
 public sealed class H264Decoder : IDisposable
 {
-    public event Action<byte[] Nv12, int Width, int Height, long Timestamp100ns>? FrameDecoded;
+    public event Action<byte[], int, int, long>? FrameDecoded;
     public event Action<string>? DecoderError;
 
     public int Width { get; private set; }
