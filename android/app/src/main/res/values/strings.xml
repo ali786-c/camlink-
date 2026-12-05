@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CamLink</string>
+    <string name="stream_notification_title">CamLink streaming</string>
+    <string name="stream_notification_text">Phone camera is streaming to your Windows 11 PC</string>
+</resources>
