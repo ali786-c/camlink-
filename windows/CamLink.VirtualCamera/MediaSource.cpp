@@ -133,6 +133,9 @@ namespace CamLink
         if (m_attributes) m_attributes->Release();
     }
 
+    ULONG CamLinkMediaSourceActivate::AddRef() { return AddRefImpl(); }
+    ULONG CamLinkMediaSourceActivate::Release() { return ReleaseImpl(); }
+
     HRESULT CamLinkMediaSourceActivate::QueryInterface(REFIID riid, void** ppv)
     {
         if (!ppv) return E_POINTER;
@@ -171,6 +174,9 @@ namespace CamLink
         if (m_stream) m_stream->Release();
         if (m_eventQueue) m_eventQueue->Release();
     }
+
+    ULONG CamLinkMediaSource::AddRef() { return AddRefImpl(); }
+    ULONG CamLinkMediaSource::Release() { return ReleaseImpl(); }
 
     HRESULT CamLinkMediaSource::QueryInterface(REFIID riid, void** ppv)
     {
@@ -427,6 +433,9 @@ namespace CamLink
         if (m_currentType) m_currentType->Release();
     }
 
+    ULONG CamLinkMediaStream::AddRef() { return AddRefImpl(); }
+    ULONG CamLinkMediaStream::Release() { return ReleaseImpl(); }
+
     HRESULT CamLinkMediaStream::QueryInterface(REFIID riid, void** ppv)
     {
         if (!ppv) return E_POINTER;
@@ -559,6 +568,9 @@ namespace CamLink
     // ------------------------------------------------------------------
     // CamLinkClassFactory
     // ------------------------------------------------------------------
+    ULONG CamLinkClassFactory::AddRef() { return AddRefImpl(); }
+    ULONG CamLinkClassFactory::Release() { return ReleaseImpl(); }
+
     HRESULT CamLinkClassFactory::QueryInterface(REFIID riid, void** ppv)
     {
         if (!ppv) return E_POINTER;
