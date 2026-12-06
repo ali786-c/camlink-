@@ -12,6 +12,11 @@
          it defaults to 7.0, which then fails NETSDK1135 because
          SupportedOSPlatformVersion (22000) is higher than 7.0. -->
     <SupportedOSPlatformVersion>10.0.22000.0</SupportedOSPlatformVersion>
+    <!-- win-x64 must be a declared RuntimeIdentifier: without it, a
+         plain `dotnet restore` writes no win-x64 target into
+         project.assets.json and `msbuild /t:Publish
+         /p:RuntimeIdentifier=win-x64` fails with NETSDK1047. -->
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
     <PlatformTarget>x64</PlatformTarget>
     <AssemblyName>CamLink</AssemblyName>
     <RootNamespace>CamLink.Windows</RootNamespace>
